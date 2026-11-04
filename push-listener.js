@@ -150,10 +150,15 @@ async function sendPushToAllSubscribers(notificationData) {
 
     const notifTag = notificationData.tag || (notificationData.noteId ? 'note-' + notificationData.noteId : 'lovestory-push');
 
+    let notifIcon = notificationData.icon;
+    if (!notifIcon || notifIcon.startsWith('data:') || notifIcon.length > 500) {
+      notifIcon = 'https://cdn-icons-png.flaticon.com/512/1041/1041916.png';
+    }
+
     const payloadString = JSON.stringify({
       title: notificationData.title || 'LoveStory 💕',
       body: notificationData.body || 'Bạn có một cập nhật mới!',
-      icon: notificationData.icon || 'https://cdn-icons-png.flaticon.com/512/1041/1041916.png',
+      icon: notifIcon,
       tag: notifTag,
       data: {
         url: notificationData.url || '/',
