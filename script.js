@@ -2189,11 +2189,18 @@ Với anh, anh muốn đi tiếp cùng với em.`;
       });
     }
 
-    // --- B. LIVE LOVE COUNTER ---
+    // --- B. LIVE LOVE COUNTER + CUTE BENTO HERO STATS ---
     const cntDays = document.getElementById('cntDays');
     const cntHours = document.getElementById('cntHours');
     const cntMinutes = document.getElementById('cntMinutes');
     const cntSeconds = document.getElementById('cntSeconds');
+    const bentoMilestoneText = document.getElementById('bentoMilestoneText');
+    const bentoMilestonePct = document.getElementById('bentoMilestonePct');
+    const bentoMilestoneBar = document.getElementById('bentoMilestoneBar');
+    const bentoStatMemories = document.getElementById('bentoStatMemories');
+    const bentoStatNotes = document.getElementById('bentoStatNotes');
+
+    const LOVE_MILESTONES = [100, 150, 200, 250, 300, 365, 500, 730, 1000, 1500, 2000];
 
     function updateLoveCounter() {
       const start = new Date(COUPLE_DATA.startDate).getTime();
@@ -2209,10 +2216,47 @@ Với anh, anh muốn đi tiếp cùng với em.`;
       if (cntHours) cntHours.textContent = String(hours).padStart(2, '0');
       if (cntMinutes) cntMinutes.textContent = String(minutes).padStart(2, '0');
       if (cntSeconds) cntSeconds.textContent = String(seconds).padStart(2, '0');
+
+      if (bentoMilestoneText && bentoMilestonePct && bentoMilestoneBar) {
+        const isExactMilestone = days > 0 && LOVE_MILESTONES.includes(days);
+        if (isExactMilestone) {
+          const specialName = days === 365 ? '1 năm yêu' : days === 730 ? '2 năm yêu' : `${days} ngày yêu`;
+          bentoMilestoneText.textContent = `Chúc mừng cột mốc ${specialName}! 🎉`;
+          bentoMilestonePct.textContent = '100%';
+          bentoMilestoneBar.style.width = '100%';
+        } else {
+          const nextMilestone = LOVE_MILESTONES.find(m => m > days) || (Math.ceil((days + 1) / 500) * 500);
+          const remaining = Math.max(1, nextMilestone - days);
+          const pct = Math.min(99, Math.max(1, Math.round((days / nextMilestone) * 100)));
+          const targetLabel = nextMilestone === 365 ? '1 năm (365 ngày)' : nextMilestone === 730 ? '2 năm (730 ngày)' : `${nextMilestone} ngày`;
+          bentoMilestoneText.textContent = `Mốc ${targetLabel} · Còn ${remaining} ngày`;
+          bentoMilestonePct.textContent = `${pct}%`;
+          bentoMilestoneBar.style.width = `${pct}%`;
+        }
+      }
     }
 
     updateLoveCounter();
     setInterval(updateLoveCounter, 1000);
+
+    // Bento "Thả tim" interactive confetti tile
+    const bentoHeartBtn = document.getElementById('bentoHeartBtn');
+    if (bentoHeartBtn) {
+      bentoHeartBtn.addEventListener('click', () => {
+        if (typeof confetti === 'function') {
+          const rect = bentoHeartBtn.getBoundingClientRect();
+          const ox = Math.min(0.95, Math.max(0.05, (rect.left + rect.width / 2) / window.innerWidth));
+          const oy = Math.min(0.95, Math.max(0.05, (rect.top + rect.height / 2) / window.innerHeight));
+          confetti({
+            particleCount: 42,
+            spread: 72,
+            startVelocity: 30,
+            origin: { x: ox, y: oy },
+            colors: ['#ff5c93', '#ff9a76', '#ffd166', '#6ee7b7', '#a78bfa']
+          });
+        }
+      });
+    }
 
     // --- D. INTERACTIVE LOVE ENVELOPE ---
     const envelope = document.getElementById('envelope');
@@ -2498,6 +2542,7 @@ Với anh, anh muốn đi tiếp cùng với em.`;
       const total = (memories && memories.length) || 0;
       if (memoriesTotalCount) memoriesTotalCount.textContent = total;
       if (allMemoriesModalCount) allMemoriesModalCount.textContent = total;
+      if (bentoStatMemories) bentoStatMemories.textContent = total;
       if (viewAllMemoriesWrap) {
         viewAllMemoriesWrap.style.display = total > 0 ? 'flex' : 'none';
       }
@@ -3237,6 +3282,7 @@ Với anh, anh muốn đi tiếp cùng với em.`;
       const total = (appNotes && appNotes.length) || 0;
       if (notesTotalCount) notesTotalCount.textContent = total;
       if (allNotesModalCount) allNotesModalCount.textContent = total;
+      if (bentoStatNotes) bentoStatNotes.textContent = total;
       if (viewAllNotesWrap) {
         viewAllNotesWrap.style.display = total > 0 ? 'flex' : 'none';
       }

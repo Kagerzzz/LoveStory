@@ -24,6 +24,7 @@
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="bento-theme.css">
 </head>
 <body class="lock-scroll">
 
@@ -141,6 +142,10 @@
       </nav>
 
       <div class="nav-controls">
+        <button type="button" class="nav-notif-btn" id="heroHeaderBadge" title="Nhấp để bật thông báo 🔔" aria-label="Bật hoặc kiểm tra thông báo">
+          <span class="nav-notif-dot" id="heroBadgeDot"></span>
+          <span class="nav-notif-bell" id="heroBadgeBell">🔔</span>
+        </button>
         <div class="user-identity-badge" id="navUserIdentityBadge" title="Bấm để đổi mã khóa / danh xưng" onclick="window.__openUserIdentityModal && window.__openUserIdentityModal(event)">
           <span class="user-dot"></span>
           <span id="navUserName">Anh ❤️</span>
@@ -161,45 +166,110 @@
 
       <div class="container hero-container">
 
-        <!-- LIVE LOVE COUNTER -->
-        <div class="counter-card" id="counterCard">
-          <div class="counter-top-bar">
-            <span class="counter-label">CHÚNG TA ĐÃ YÊU NHAU ĐƯỢC</span>
-            <span class="counter-live-badge"><span class="pulse-point"></span>LIVE</span>
-          </div>
+        <!-- CUTE PASTEL BENTO HERO DASHBOARD -->
+        <div class="counter-card bento-hero-grid" id="counterCard">
 
-          <div class="counter-grid">
-            <div class="counter-item">
-              <div class="counter-num" id="cntDays">30</div>
-              <div class="counter-unit">Ngày</div>
+          <!-- BENTO TILE 1 (LEFT, SPANS FULL HEIGHT): COUPLE PORTRAIT -->
+          <div class="bento-tile bento-photo-tile">
+            <img id="heroImage" src="assets/images/IMG_1373.JPG" alt="Khoảnh khắc hạnh phúc của Hiếu và Linh" class="bento-hero-img" fetchpriority="high" decoding="async">
+            <div class="bento-photo-scrim" aria-hidden="true"></div>
+
+            <div class="bento-photo-top-row">
+              <span class="bento-glass-pill bento-since-pill">
+                <span class="bento-heart-dot" aria-hidden="true"></span>
+                Since 31.08.2026
+              </span>
             </div>
-            <div class="counter-divider">:</div>
-            <div class="counter-item">
-              <div class="counter-num" id="cntHours">00</div>
-              <div class="counter-unit">Giờ</div>
-            </div>
-            <div class="counter-divider">:</div>
-            <div class="counter-item">
-              <div class="counter-num" id="cntMinutes">00</div>
-              <div class="counter-unit">Phút</div>
-            </div>
-            <div class="counter-divider">:</div>
-            <div class="counter-item">
-              <div class="counter-num" id="cntSeconds">00</div>
-              <div class="counter-unit">Giây</div>
+
+            <div class="bento-photo-bottom-row">
+              <span class="bento-glass-pill bento-location-pill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span id="heroPhotoLocation">Quái vật và trà sữa</span>
+              </span>
             </div>
           </div>
 
-          <!-- EMBEDDED HERO PHOTO FRAME -->
-          <div class="hero-photo-frame">
-            <div class="hero-img-wrap">
-              <img id="heroImage" src="assets/images/IMG_1373.JPG" alt="Khoảnh khắc hạnh phúc của Hiếu và Linh" class="hero-img" fetchpriority="high" decoding="async">
+          <!-- BENTO RIGHT COLUMN -->
+          <div class="bento-right-stack">
+
+            <!-- BENTO TILE 2 (TOP-RIGHT): LIVE LOVE COUNTER -->
+            <div class="bento-tile bento-counter-tile">
+              <div class="bento-card-head">
+                <span class="bento-card-eyebrow">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                  CHÚNG TA ĐÃ YÊU NHAU ĐƯỢC
+                </span>
+                <span class="bento-live-pill">
+                  <span class="bento-live-dot"></span>LIVE
+                </span>
+              </div>
+
+              <div class="bento-counter-units">
+                <div class="bento-unit-box unit-pink">
+                  <div class="bento-unit-num" id="cntDays">99</div>
+                  <div class="bento-unit-label">Ngày</div>
+                </div>
+                <div class="bento-unit-box unit-yellow">
+                  <div class="bento-unit-num" id="cntHours">00</div>
+                  <div class="bento-unit-label">Giờ</div>
+                </div>
+                <div class="bento-unit-box unit-mint">
+                  <div class="bento-unit-num" id="cntMinutes">00</div>
+                  <div class="bento-unit-label">Phút</div>
+                </div>
+                <div class="bento-unit-box unit-sky">
+                  <div class="bento-unit-num" id="cntSeconds">00</div>
+                  <div class="bento-unit-label">Giây</div>
+                </div>
+              </div>
             </div>
-            <div class="hero-photo-overlay"></div>
-            <div class="hero-photo-badge">
-              <span class="badge-icon">📍</span>
-              <span id="heroPhotoLocation">Quái vật và trà sữa</span>
+
+            <!-- BENTO TILE 3 (MIDDLE-RIGHT): DYNAMIC MILESTONE PROGRESS -->
+            <div class="bento-tile bento-milestone-tile">
+              <div class="bento-milestone-head">
+                <div class="bento-milestone-title-group">
+                  <span class="bento-milestone-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg>
+                  </span>
+                  <div class="bento-milestone-copy">
+                    <span class="bento-milestone-kicker">Cột mốc sắp tới</span>
+                    <strong id="bentoMilestoneText">Mốc 100 ngày · Còn 1 ngày</strong>
+                  </div>
+                </div>
+                <span class="bento-milestone-pct" id="bentoMilestonePct">99%</span>
+              </div>
+              <div class="bento-progress-track">
+                <div class="bento-progress-fill" id="bentoMilestoneBar" style="width: 99%;"></div>
+              </div>
             </div>
+
+            <!-- BENTO TILES 4, 5, 6 (BOTTOM-RIGHT): LIVE STATS + HEART ACTION -->
+            <div class="bento-mini-row">
+              <a href="#gallery" class="bento-tile bento-mini-tile tile-buttercup">
+                <span class="bento-mini-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                </span>
+                <strong class="bento-mini-num" id="bentoStatMemories">12</strong>
+                <span class="bento-mini-label">Kỷ niệm</span>
+              </a>
+
+              <a href="#notes" class="bento-tile bento-mini-tile tile-mint">
+                <span class="bento-mini-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                </span>
+                <strong class="bento-mini-num" id="bentoStatNotes">12</strong>
+                <span class="bento-mini-label">Lời nhắn</span>
+              </a>
+
+              <button type="button" class="bento-tile bento-mini-tile tile-strawberry" id="bentoHeartBtn" title="Gửi một trái tim ngọt ngào!">
+                <span class="bento-mini-icon bento-heart-pulse" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </span>
+                <strong class="bento-mini-cta">Thả tim</strong>
+                <span class="bento-mini-label">Yêu thương</span>
+              </button>
+            </div>
+
           </div>
         </div>
 
