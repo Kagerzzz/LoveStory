@@ -81,6 +81,50 @@ body {
   color: var(--bento-ink);
 }
 
+/* Unified SVG UI icon alignment */
+.ui-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.intro-btn {
+  background: linear-gradient(135deg, #ff5c93 0%, #ff85a2 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: var(--bento-radius-pill) !important;
+  box-shadow: 0 10px 24px -6px rgba(255, 92, 147, 0.45) !important;
+}
+
+.intro-btn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 14px 30px -6px rgba(255, 92, 147, 0.58) !important;
+}
+
+.intro-btn:active {
+  transform: translateY(0) scale(0.98) !important;
+  box-shadow: 0 6px 16px -4px rgba(255, 92, 147, 0.4) !important;
+}
+
+.intro-wax-seal {
+  background: linear-gradient(145deg, #ff5c93 0%, #ff85a2 100%) !important;
+  color: #ffffff !important;
+  border: 3px solid #ffffff !important;
+  box-shadow: 0 12px 26px -6px rgba(255, 92, 147, 0.48) !important;
+}
+
+.intro-wax-seal:hover {
+  transform: scale(1.06) !important;
+  box-shadow: 0 16px 32px -6px rgba(255, 92, 147, 0.58) !important;
+}
+
+.password-badge {
+  background: var(--bento-pink-soft) !important;
+  color: #be185d !important;
+  border: 1.5px solid rgba(255, 92, 147, 0.22) !important;
+  box-shadow: none !important;
+}
+
 /* Soft container width aligned to unified 980px Bento rail */
 .container {
   max-width: 1020px;
@@ -820,7 +864,12 @@ body {
   justify-self: start;
 }
 
-.gallery-section .section-title {
+.gallery-section .section-badge:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: var(--bento-shadow-sm) !important;
+}
+
+.section-title {
   grid-column: 1;
   grid-row: 2;
 }
@@ -854,6 +903,11 @@ body {
   margin-bottom: 8px;
 }
 
+.section-badge:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: var(--bento-shadow-sm) !important;
+}
+
 .section-title {
   color: var(--bento-ink);
   font-size: clamp(1.45rem, 2.5vw, 1.85rem);
@@ -874,47 +928,73 @@ body {
   margin-top: 20px !important;
 }
 
-/* Global Buttons -> Glossy Youthful Bento Pills */
+/* Global Buttons -> Glossy Youthful Bento Pills (Zero old black hover/active shadows) */
 .btn-primary,
 .btn-add-memory {
-  background: linear-gradient(135deg, #ff5c93 0%, #ff85a2 100%);
-  color: #ffffff;
-  border: none;
-  border-radius: var(--bento-radius-pill);
-  box-shadow: 0 10px 24px -6px rgba(255, 92, 147, 0.45);
+  background: linear-gradient(135deg, #ff5c93 0%, #ff85a2 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: var(--bento-radius-pill) !important;
+  box-shadow: 0 10px 24px -6px rgba(255, 92, 147, 0.45) !important;
 }
 
 .btn-primary:hover,
 .btn-add-memory:hover {
-  background: linear-gradient(135deg, #f43f7e 0%, #ff7396 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px -6px rgba(255, 92, 147, 0.55);
+  background: linear-gradient(135deg, #f43f7e 0%, #ff7396 100%) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 14px 30px -6px rgba(255, 92, 147, 0.56) !important;
+}
+
+.btn-primary:active,
+.btn-add-memory:active {
+  transform: translateY(0) scale(0.98) !important;
+  box-shadow: 0 6px 14px -4px rgba(255, 92, 147, 0.42) !important;
 }
 
 .btn-secondary,
 .btn-view-all {
-  background: #ffffff;
-  color: var(--bento-ink);
-  border: 1.5px solid rgba(255, 92, 147, 0.24);
-  border-radius: var(--bento-radius-pill);
-  box-shadow: var(--bento-shadow-sm);
+  background: #ffffff !important;
+  color: var(--bento-ink) !important;
+  border: 1.5px solid rgba(255, 92, 147, 0.24) !important;
+  border-radius: var(--bento-radius-pill) !important;
+  box-shadow: var(--bento-shadow-sm) !important;
 }
 
 .btn-secondary:hover,
 .btn-view-all:hover {
-  background: var(--bento-pink-soft);
-  color: #be185d;
-  border-color: rgba(255, 92, 147, 0.4);
-  transform: translateY(-2px);
-  box-shadow: var(--bento-shadow);
+  background: var(--bento-pink-soft) !important;
+  color: #be185d !important;
+  border-color: rgba(255, 92, 147, 0.4) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: var(--bento-shadow) !important;
+}
+
+.btn-secondary:active,
+.btn-view-all:active {
+  transform: translateY(0) scale(0.98) !important;
+  box-shadow: var(--bento-shadow-sm) !important;
 }
 
 .btn-ghost {
-  background: #f8f5fa;
-  color: var(--bento-muted);
-  border: 1.5px solid rgba(43, 36, 48, 0.08);
-  border-radius: var(--bento-radius-pill);
-  box-shadow: none;
+  background: #f8f5fa !important;
+  color: var(--bento-muted) !important;
+  border: 1.5px solid rgba(43, 36, 48, 0.08) !important;
+  border-radius: var(--bento-radius-pill) !important;
+  box-shadow: none !important;
+}
+
+.btn-ghost:hover {
+  background: #f1ebf5 !important;
+  color: var(--bento-ink) !important;
+  box-shadow: none !important;
+}
+
+.btn-card-action:hover {
+  background: var(--bento-pink-soft) !important;
+  color: #be185d !important;
+  border-color: rgba(255, 92, 147, 0.28) !important;
+  box-shadow: var(--bento-shadow-sm) !important;
+  transform: translateY(-1px) scale(1.06) !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -1241,35 +1321,115 @@ body {
   left: 50%;
   right: auto;
   transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92) !important;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1.5px solid rgba(255, 133, 179, 0.24);
-  border-radius: var(--bento-radius-pill);
-  box-shadow: 0 14px 36px -8px rgba(236, 72, 153, 0.22), 0 4px 12px rgba(43, 36, 48, 0.06);
+  border: 1.5px solid rgba(255, 133, 179, 0.24) !important;
+  border-radius: var(--bento-radius-pill) !important;
+  box-shadow: 0 14px 36px -8px rgba(236, 72, 153, 0.2), 0 4px 12px rgba(43, 36, 48, 0.06) !important;
+}
+
+.floating-audio-bar:hover {
+  border-color: rgba(255, 92, 147, 0.36) !important;
+  box-shadow: 0 18px 42px -8px rgba(236, 72, 153, 0.28), 0 6px 16px rgba(43, 36, 48, 0.08) !important;
+}
+
+.disc-vinyl {
+  background: linear-gradient(135deg, #2b2430 0%, #43374c 100%) !important;
+  border: 2px solid rgba(255, 133, 179, 0.35) !important;
+  box-shadow: 0 4px 10px -2px rgba(43, 36, 48, 0.22) !important;
+  color: #ffffff;
+}
+
+.disc-center {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffd6e7;
 }
 
 .audio-btn-play {
-  background: linear-gradient(135deg, #ff5c93 0%, #ff85a2 100%);
-  color: #ffffff;
-  border: none;
-  box-shadow: 0 6px 16px -4px rgba(255, 92, 147, 0.5);
+  background: linear-gradient(135deg, #ff5c93 0%, #ff85a2 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 6px 16px -4px rgba(255, 92, 147, 0.5) !important;
+}
+
+.audio-btn-play:hover {
+  background: linear-gradient(135deg, #f43f7e 0%, #ff7396 100%) !important;
+  transform: scale(1.08) !important;
+  box-shadow: 0 10px 22px -4px rgba(255, 92, 147, 0.6) !important;
+}
+
+.audio-btn-play:active {
+  transform: scale(0.95) !important;
+  box-shadow: 0 4px 10px -2px rgba(255, 92, 147, 0.45) !important;
 }
 
 .audio-progress-container {
-  background: #fce7f3;
-  border: none;
+  background: #fce7f3 !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 .audio-progress-fill {
-  background: linear-gradient(90deg, #ff5c93 0%, #ff9a76 100%);
+  background: linear-gradient(90deg, #ff5c93 0%, #ff9a76 100%) !important;
+}
+
+.audio-vol-icon-btn {
+  color: var(--bento-muted);
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.audio-vol-icon-btn:hover {
+  color: var(--bento-pink);
+  transform: scale(1.1);
+}
+
+.audio-volume-slider {
+  background: #f5d0e2 !important;
+  border: none !important;
+  border-radius: var(--bento-radius-pill) !important;
+  height: 5px !important;
+}
+
+.audio-volume-slider::-webkit-slider-thumb {
+  background: #ff5c93 !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 2px 6px rgba(236, 72, 153, 0.4) !important;
+}
+
+.audio-volume-slider::-webkit-slider-thumb:hover {
+  background: #e11d69 !important;
+  transform: scale(1.18) !important;
 }
 
 .audio-settings-btn,
 .audio-collapse-btn {
-  background: #fdf2f8;
-  border: 1.5px solid rgba(255, 92, 147, 0.18);
-  box-shadow: none;
+  width: 28px !important;
+  height: 28px !important;
+  background: #fdf2f8 !important;
+  color: var(--bento-muted) !important;
+  border: 1.5px solid rgba(255, 92, 147, 0.18) !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.audio-settings-btn:hover,
+.audio-collapse-btn:hover {
+  background: var(--bento-pink-soft) !important;
+  color: var(--bento-pink) !important;
+  border-color: rgba(255, 92, 147, 0.38) !important;
+  box-shadow: var(--bento-shadow-sm) !important;
+  transform: translateY(-1px) !important;
+}
+
+.audio-settings-btn:active,
+.audio-collapse-btn:active {
+  transform: scale(0.95) !important;
+  box-shadow: none !important;
 }
 
 .memory-dialog {

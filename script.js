@@ -72,6 +72,22 @@ function initLoveStoryApp() {
   let activeNoteDetailId = null;
   let appOpenNoteDetailModal = null;
 
+  // Unified Lucide-style SVG icon registry (stroke-width 2.1, rounded)
+  const UI_ICONS = {
+    volume2: '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+    volume1: '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>',
+    volumeX: '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>',
+    music: '<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="18" r="4"/><path d="M12 18V2l7 4"/></svg>',
+    x: '<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+    bell: '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+    bellOff: '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>',
+    pencil: '<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+    trash: '<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+    messageCircle: '<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+    messageCircleLg: '<svg class="ui-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+    cameraLg: '<svg class="ui-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>'
+  };
+
   // Helper: HTML escaping
   function escapeHTML(str) {
     return (str || '').replace(/[&<>'"]/g, tag => ({
@@ -984,7 +1000,7 @@ function initLoveStoryApp() {
           }
         }
         if (audioVolIcon) {
-          audioVolIcon.textContent = val === 0 ? '🔇' : val < 50 ? '🔉' : '🔊';
+          audioVolIcon.innerHTML = val === 0 ? UI_ICONS.volumeX : val < 50 ? UI_ICONS.volume1 : UI_ICONS.volume2;
         }
         isMuted = (val === 0);
       });
@@ -997,7 +1013,7 @@ function initLoveStoryApp() {
           const targetVol = lastVolume > 0 ? lastVolume : 75;
           currentVolume = targetVol / 100;
           if (audioVolumeSlider) audioVolumeSlider.value = targetVol;
-          if (audioVolIcon) audioVolIcon.textContent = targetVol < 50 ? '🔉' : '🔊';
+          if (audioVolIcon) audioVolIcon.innerHTML = targetVol < 50 ? UI_ICONS.volume1 : UI_ICONS.volume2;
           if (ytPlayer && ytPlayerReady) {
             if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
             if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(targetVol);
@@ -1007,7 +1023,7 @@ function initLoveStoryApp() {
           lastVolume = audioVolumeSlider ? parseInt(audioVolumeSlider.value, 10) : 75;
           currentVolume = 0;
           if (audioVolumeSlider) audioVolumeSlider.value = 0;
-          if (audioVolIcon) audioVolIcon.textContent = '🔇';
+          if (audioVolIcon) audioVolIcon.innerHTML = UI_ICONS.volumeX;
           if (ytPlayer && ytPlayerReady && typeof ytPlayer.mute === 'function') {
             ytPlayer.mute();
           }
@@ -1021,11 +1037,11 @@ function initLoveStoryApp() {
         const isCollapsed = floatingAudioBar.classList.toggle('is-collapsed');
         floatingAudioBar.classList.toggle('collapsed', isCollapsed);
         if (isCollapsed) {
-          if (collapseIcon) collapseIcon.textContent = '🎵';
+          if (collapseIcon) collapseIcon.innerHTML = UI_ICONS.music;
           audioCollapseBtn.title = 'Mở rộng thanh nhạc';
           audioCollapseBtn.setAttribute('aria-label', 'Mở rộng thanh nhạc');
         } else {
-          if (collapseIcon) collapseIcon.textContent = '✕';
+          if (collapseIcon) collapseIcon.innerHTML = UI_ICONS.x;
           audioCollapseBtn.title = 'Thu gọn thanh nhạc';
           audioCollapseBtn.setAttribute('aria-label', 'Thu gọn thanh nhạc');
         }
@@ -1036,7 +1052,7 @@ function initLoveStoryApp() {
         if (floatingAudioBar.classList.contains('is-collapsed') || floatingAudioBar.classList.contains('collapsed')) {
           if (e.target.closest('#audioPlayBtn') || e.target.closest('#audioCollapseBtn') || e.target.closest('#audioSettingsBtn')) return;
           floatingAudioBar.classList.remove('is-collapsed', 'collapsed');
-          if (collapseIcon) collapseIcon.textContent = '✕';
+          if (collapseIcon) collapseIcon.innerHTML = UI_ICONS.x;
           audioCollapseBtn.title = 'Thu gọn thanh nhạc';
           audioCollapseBtn.setAttribute('aria-label', 'Thu gọn thanh nhạc');
         }
@@ -2105,16 +2121,16 @@ Với anh, anh muốn đi tiếp cùng với em.`;
       if (!heroHeaderBadge) return;
       if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
         heroHeaderBadge.classList.add('notif-enabled');
-        heroHeaderBadge.setAttribute('title', 'Thông báo đang BẬT 🔔 (Nhấp để gửi thông báo thử nghiệm)');
-        if (heroBadgeBell) heroBadgeBell.textContent = '🔔';
+        heroHeaderBadge.setAttribute('title', 'Thông báo đang BẬT (Nhấp để gửi thông báo thử nghiệm)');
+        if (heroBadgeBell) heroBadgeBell.innerHTML = UI_ICONS.bell;
       } else if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'denied') {
         heroHeaderBadge.classList.remove('notif-enabled');
         heroHeaderBadge.setAttribute('title', 'Thông báo đang bị chặn. Hãy bấm vào biểu tượng cài đặt trình duyệt để cho phép.');
-        if (heroBadgeBell) heroBadgeBell.textContent = '🔕';
+        if (heroBadgeBell) heroBadgeBell.innerHTML = UI_ICONS.bellOff;
       } else {
         heroHeaderBadge.classList.remove('notif-enabled');
-        heroHeaderBadge.setAttribute('title', 'Nhấp để bật thông báo khi có ảnh kỷ niệm, lời nhắn hoặc thảo luận mới 🔔');
-        if (heroBadgeBell) heroBadgeBell.textContent = '🔔';
+        heroHeaderBadge.setAttribute('title', 'Nhấp để bật thông báo khi có ảnh kỷ niệm, lời nhắn hoặc thảo luận mới');
+        if (heroBadgeBell) heroBadgeBell.innerHTML = UI_ICONS.bell;
       }
     }
 
@@ -2273,7 +2289,7 @@ Với anh, anh muốn đi tiếp cùng với em.`;
       if (toggleLetterBtn) {
         const btnSpan = toggleLetterBtn.querySelector('span');
         if (btnSpan) {
-          btnSpan.textContent = isOpen ? 'Khép Lại Bức Thư 💌' : 'Chạm Vào Phong Thư Để Đọc 💌';
+          btnSpan.textContent = isOpen ? 'Khép Lại Bức Thư' : 'Chạm Vào Phong Thư Để Đọc';
         }
       }
 
@@ -2492,10 +2508,10 @@ Với anh, anh muốn đi tiếp cùng với em.`;
         
         <div class="polaroid-action-bar">
           <button type="button" class="btn-card-action polaroid-btn-action btn-edit" title="Chỉnh sửa kỷ niệm này" data-id="${mem.id}">
-            <span>✏️</span>
+            ${UI_ICONS.pencil}
           </button>
           <button type="button" class="btn-card-action polaroid-btn-action btn-delete" title="Xóa kỷ niệm này" data-id="${mem.id}">
-            <span>🗑️</span>
+            ${UI_ICONS.trash}
           </button>
         </div>
 
@@ -2550,8 +2566,8 @@ Với anh, anh muốn đi tiếp cùng với em.`;
       if (!memories || memories.length === 0) {
         polaroidGrid.innerHTML = `
           <div class="empty-memories-notice">
-            <span class="empty-icon">📸</span>
-            <p>Chưa có kỷ niệm nào trong album. Hãy nhấn nút "+ Thêm Kỷ Niệm Mới" để lưu giữ khoảnh khắc ngọt ngào nhé!</p>
+            <span class="empty-icon">${UI_ICONS.cameraLg}</span>
+            <p>Chưa có kỷ niệm nào trong album. Hãy nhấn nút "Thêm Kỷ Niệm Mới" để lưu giữ khoảnh khắc ngọt ngào nhé!</p>
           </div>
         `;
         return;
@@ -3244,18 +3260,19 @@ Với anh, anh muốn đi tiếp cùng với em.`;
 
       const noteComments = appComments.filter(c => String(c.noteId) === String(note.id));
       const commentCount = noteComments.length;
-      const badgeText = commentCount > 0 ? `💬 ${commentCount} phản hồi` : `💬 Thảo luận`;
+      const badgeLabel = commentCount > 0 ? `${commentCount} phản hồi` : `Thảo luận`;
 
       card.innerHTML = `
         <div class="note-tape" style="background:${tapeColor};"></div>
-        <button class="btn-delete-note" title="Xóa lời nhắn này" data-id="${escapeHTML(note.id || '')}">✕</button>
+        <button class="btn-delete-note" title="Xóa lời nhắn này" data-id="${escapeHTML(note.id || '')}">${UI_ICONS.x}</button>
         <p class="sticky-text note-text font-mali">"${escapeHTML(note.text)}"</p>
         <div class="sticky-footer note-footer">
-          <span class="sticky-author note-author font-title">✦ ${escapeHTML(note.author)}</span>
+          <span class="sticky-author note-author font-title">${escapeHTML(note.author)}</span>
           <span class="sticky-date note-date">${escapeHTML(note.date || '')}</span>
         </div>
         <div class="note-comment-pill" title="Bấm để xem và trả lời lời nhắn này">
-          <span>${badgeText}</span>
+          ${UI_ICONS.messageCircle}
+          <span>${badgeLabel}</span>
         </div>
       `;
 
@@ -3461,7 +3478,7 @@ Với anh, anh muốn đi tiếp cùng với em.`;
       if (comments.length === 0) {
         noteCommentsList.innerHTML = `
           <div class="comments-empty-state">
-            <div class="empty-icon">💬</div>
+            <div class="empty-icon">${UI_ICONS.messageCircleLg}</div>
             <p class="empty-text">Chưa có phản hồi nào</p>
             <p class="empty-sub">Hãy là người đầu tiên gửi lời đối đáp yêu thương nhé!</p>
           </div>
@@ -3480,7 +3497,7 @@ Với anh, anh muốn đi tiếp cùng với em.`;
             <span class="comment-author-badge font-title">${escapeHTML(c.author)}</span>
             <div class="comment-header-right">
               <span class="comment-time">${escapeHTML(c.date || '')}</span>
-              <button type="button" class="btn-delete-comment" title="Xóa phản hồi này" data-id="${escapeHTML(c.id || '')}">✕</button>
+              <button type="button" class="btn-delete-comment" title="Xóa phản hồi này" data-id="${escapeHTML(c.id || '')}">${UI_ICONS.x}</button>
             </div>
           </div>
           <p class="comment-bubble-content font-mali">${escapeHTML(c.text)}</p>
