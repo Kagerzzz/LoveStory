@@ -1,8 +1,8 @@
 const webpush = require('web-push');
 const { createClient } = require('@supabase/supabase-js');
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://euxinlkkbmnqhjdbvuij.supabase.co';
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV1eGlubGtrYm1ucWhqZGJ2dWlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1NjY0NTUsImV4cCI6MjEwNjE0MjQ1NX0.JOyVo9kQigx4Gg5PxzV-B4ZX_xWbnaxJUFWgdS2NNEg';
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://ywqtjykbiwenaxgvuwid.supabase.co';
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'sb_publishable_G8Zwjpvw-R9da-P4ANGYuA_tX1H-JF_';
 
 const vapidKeys = {
   publicKey: process.env.VAPID_PUBLIC_KEY || 'BH2q1Z90pv4TfqVDXbkMYOYaIekIfvAVUU86jkqLSEEXCvrSAlOItNNn8K1dqQoeXpi_rsk-duL-wjuh_QySCOg',
