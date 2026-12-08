@@ -658,8 +658,32 @@ function initLoveStoryApp() {
   let audioCollapseBtn = null;
   let collapseIcon = null;
 
-  let isPlayingMusic = true;
+  let isPlayingMusic = false;
+  let userPausedMusic = false;
+  let waitingForInteractionUnlock = false;
   let progressInterval = null;
+
+  function unlockMusicOnFirstInteraction() {
+    if (waitingForInteractionUnlock || userPausedMusic) return;
+    waitingForInteractionUnlock = true;
+    const events = ['pointerdown', 'click', 'touchstart', 'keydown'];
+    const onFirstGesture = (e) => {
+      // Nếu user bấm trực tiếp vào nút Play/Pause thì để handler của nút tự xử lý
+      if (e && e.target && e.target.closest && e.target.closest('#audioPlayBtn')) {
+        cleanup();
+        return;
+      }
+      cleanup();
+      if (!userPausedMusic && !isPlayingMusic) {
+        startMusic();
+      }
+    };
+    const cleanup = () => {
+      waitingForInteractionUnlock = false;
+      events.forEach(ev => window.removeEventListener(ev, onFirstGesture, true));
+    };
+    events.forEach(ev => window.addEventListener(ev, onFirstGesture, { capture: true, passive: true }));
+  }
 
   const FALLBACK_DURATION = 165; // Hayd - Head In The Clouds (~2:45)
   let currentElapsed = 0;
@@ -746,28 +770,41 @@ function initLoveStoryApp() {
   }
 
   function startMusic() {
-    isPlayingMusic = true;
-    try {
-      updateAudioUI(true);
-    } catch (e) {}
-
+    userPausedMusic = false;
     try {
       if (ytPlayer && ytPlayerReady && typeof ytPlayer.playVideo === 'function') {
+        if (typeof ytPlayer.unMute === 'function' && !isMuted) ytPlayer.unMute();
+        if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(Math.round(currentVolume * 100));
         ytPlayer.playVideo();
+        isPlayingMusic = true;
+        updateAudioUI(true);
+        startProgressTicker();
+        // Nếu trình duyệt chặn autoplay (chưa có tương tác), tự phát ngay ở cú chạm/click đầu tiên
+        setTimeout(() => {
+          try {
+            const st = ytPlayer && typeof ytPlayer.getPlayerState === 'function' ? ytPlayer.getPlayerState() : -1;
+            // 1 = PLAYING, 3 = BUFFERING
+            if (st !== 1 && st !== 3 && !userPausedMusic) {
+              isPlayingMusic = false;
+              updateAudioUI(false);
+              stopProgressTicker();
+              unlockMusicOnFirstInteraction();
+            }
+          } catch (e) {}
+        }, 700);
       } else {
         pendingPlay = true;
+        unlockMusicOnFirstInteraction();
       }
     } catch (e) {
       console.warn('ytPlayer.playVideo exception:', e);
       pendingPlay = true;
+      unlockMusicOnFirstInteraction();
     }
-
-    try {
-      startProgressTicker();
-    } catch (e) {}
   }
 
   function stopMusic() {
+    userPausedMusic = true;
     isPlayingMusic = false;
     pendingPlay = false;
     try {
@@ -841,12 +878,8 @@ function initLoveStoryApp() {
                 ytPlayer.unMute();
               }
             } catch (e) {}
-            if (isPlayingMusic || pendingPlay) {
-              try {
-                ytPlayer.playVideo();
-              } catch (e) {
-                console.warn('ytPlayer.playVideo exception:', e);
-              }
+            if (!userPausedMusic && (isPlayingMusic || pendingPlay || true)) {
+              startMusic();
             }
           },
           onStateChange: (event) => {
@@ -912,7 +945,8 @@ function initLoveStoryApp() {
 
     if (audioPlayBtn) {
       audioPlayBtn.addEventListener('click', () => {
-        if (isPlayingMusic) {
+        const ytPlaying = ytPlayer && ytPlayerReady && typeof ytPlayer.getPlayerState === 'function' && ytPlayer.getPlayerState() === 1;
+        if (isPlayingMusic && ytPlaying) {
           stopMusic();
         } else {
           startMusic();
