@@ -1593,18 +1593,57 @@ Với anh, anh muốn đi tiếp cùng với em.`;
   // ==========================================
   // Runs immediately on page load so ambient atmosphere is visible behind intro card
   const canvas = document.getElementById('ambientCanvas');
-  if (canvas) {
-    const ctx = canvas.getContext('2d');
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouchDevice = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
+  if (canvas && !prefersReducedMotion) {
+    const ctx = canvas.getContext('2d', { alpha: true });
     let width, height;
     const particles = [];
-    const PARTICLE_COUNT = 38;
+    const PARTICLE_COUNT = isTouchDevice ? 12 : 22;
 
+    // Pre-render glowing sprites ONCE offscreen (eliminates expensive per-frame shadowBlur & bezier paths)
+    function createSprite(isHeart) {
+      const off = document.createElement('canvas');
+      off.width = 32;
+      off.height = 32;
+      const c = off.getContext('2d');
+      const color = isHeart ? '255, 112, 166' : '255, 209, 102';
+      c.fillStyle = `rgb(${color})`;
+      c.shadowBlur = 8;
+      c.shadowColor = `rgba(${color}, 0.75)`;
+      if (isHeart) {
+        const x = 16, y = 10, size = 12;
+        const topCurveHeight = size * 0.3;
+        c.beginPath();
+        c.moveTo(x, y + topCurveHeight);
+        c.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+        c.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.4, x, y + size);
+        c.bezierCurveTo(x, y + (size + topCurveHeight) / 1.4, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+        c.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+        c.closePath();
+        c.fill();
+      } else {
+        c.beginPath();
+        c.arc(16, 16, 4.5, 0, Math.PI * 2);
+        c.fill();
+      }
+      return off;
+    }
+
+    const heartSprite = createSprite(true);
+    const goldSprite = createSprite(false);
+
+    let resizeTimer = null;
     function resizeCanvas() {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
     }
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resizeCanvas, 150);
+    }, { passive: true });
 
     class Particle {
       constructor() {
@@ -1614,23 +1653,18 @@ Với anh, anh muốn đi tiếp cùng với em.`;
       reset() {
         this.x = Math.random() * width;
         this.y = height + Math.random() * 20;
-        this.size = Math.random() * 3 + 1.2;
-        this.speedY = Math.random() * 0.7 + 0.25;
-        this.speedX = (Math.random() - 0.5) * 0.4;
-        this.opacity = Math.random() * 0.55 + 0.25;
+        this.scale = Math.random() * 0.65 + 0.45;
+        this.speedY = Math.random() * 1.1 + 0.45;
+        this.speedX = (Math.random() - 0.5) * 0.55;
+        this.opacity = Math.random() * 0.5 + 0.25;
         this.wobble = Math.random() * Math.PI * 2;
-        this.type = Math.random() > 0.4 ? 'gold' : 'heart';
-        this.isHeart = this.type === 'heart';
-      }
-
-      getColor() {
-        return this.isHeart ? '255, 112, 166' : '255, 209, 102';
+        this.isHeart = Math.random() <= 0.4;
       }
 
       update() {
         this.y -= this.speedY;
-        this.wobble += 0.02;
-        this.x += Math.sin(this.wobble) * 0.5 + this.speedX;
+        this.wobble += 0.035;
+        this.x += Math.sin(this.wobble) * 0.6 + this.speedX;
 
         if (this.y < -30 || this.x < -20 || this.x > width + 20) {
           this.reset();
@@ -1638,33 +1672,11 @@ Với anh, anh muốn đi tiếp cùng với em.`;
       }
 
       draw() {
-        const color = this.getColor();
-        ctx.save();
-        ctx.fillStyle = `rgba(${color}, ${this.opacity})`;
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = `rgba(${color}, 0.7)`;
-
-        if (this.isHeart) {
-          drawMiniHeart(ctx, this.x, this.y, this.size * 2.5);
-        } else {
-          ctx.beginPath();
-          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
+        const sprite = this.isHeart ? heartSprite : goldSprite;
+        const drawSize = 26 * this.scale;
+        ctx.globalAlpha = this.opacity;
+        ctx.drawImage(sprite, this.x - drawSize / 2, this.y - drawSize / 2, drawSize, drawSize);
       }
-    }
-
-    function drawMiniHeart(c, x, y, size) {
-      c.beginPath();
-      const topCurveHeight = size * 0.3;
-      c.moveTo(x, y + topCurveHeight);
-      c.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
-      c.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.4, x, y + size);
-      c.bezierCurveTo(x, y + (size + topCurveHeight) / 1.4, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
-      c.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
-      c.closePath();
-      c.fill();
     }
 
     for (let i = 0; i < PARTICLE_COUNT; i++) {
@@ -1673,49 +1685,82 @@ Với anh, anh muốn đi tiếp cùng với em.`;
       particles.push(p);
     }
 
-    function animateParticles() {
+    let lastFrameTime = 0;
+    const FRAME_INTERVAL = 1000 / 30; // 30 FPS smooth & ultra-lightweight
+    let particleRafId = null;
+
+    function animateParticles(ts) {
+      if (document.hidden) {
+        particleRafId = null;
+        return;
+      }
+      particleRafId = requestAnimationFrame(animateParticles);
+      if (ts - lastFrameTime < FRAME_INTERVAL) return;
+      lastFrameTime = ts;
+
       ctx.clearRect(0, 0, width, height);
       for (let i = 0; i < particles.length; i++) {
         particles[i].update();
         particles[i].draw();
       }
-      requestAnimationFrame(animateParticles);
+      ctx.globalAlpha = 1;
     }
 
-    animateParticles();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !particleRafId) {
+        lastFrameTime = 0;
+        particleRafId = requestAnimationFrame(animateParticles);
+      }
+    });
+
+    particleRafId = requestAnimationFrame(animateParticles);
   }
 
   // ==========================================
-  // 6. CUSTOM MOUSE CURSOR TRAIL
+  // 6. CUSTOM MOUSE CURSOR TRAIL (Desktop only, on-demand RAF)
   // ==========================================
   const cursorDot = document.getElementById('cursorDot');
   const cursorGlow = document.getElementById('cursorGlow');
-  let mouseX = -100, mouseY = -100;
-  let glowX = -100, glowY = -100;
+  if (!isTouchDevice && !prefersReducedMotion && (cursorDot || cursorGlow)) {
+    let mouseX = -100, mouseY = -100;
+    let glowX = -100, glowY = -100;
+    let cursorRafId = null;
 
-  window.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-    if (cursorDot) {
-      cursorDot.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+    function renderCursorGlow() {
+      const dx = mouseX - glowX;
+      const dy = mouseY - glowY;
+      glowX += dx * 0.18;
+      glowY += dy * 0.18;
+      if (cursorGlow) {
+        cursorGlow.style.transform = `translate3d(${glowX}px, ${glowY}px, 0)`;
+      }
+      if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25) {
+        cursorRafId = requestAnimationFrame(renderCursorGlow);
+      } else {
+        cursorRafId = null;
+      }
     }
-  });
 
-  function renderCursorGlow() {
-    glowX += (mouseX - glowX) * 0.15;
-    glowY += (mouseY - glowY) * 0.15;
-    if (cursorGlow) {
-      cursorGlow.style.transform = `translate(${glowX}px, ${glowY}px)`;
-    }
-    requestAnimationFrame(renderCursorGlow);
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      if (cursorDot) {
+        cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+      }
+      if (!cursorRafId && cursorGlow) {
+        cursorRafId = requestAnimationFrame(renderCursorGlow);
+      }
+    }, { passive: true });
+  } else {
+    if (cursorDot) cursorDot.style.display = 'none';
+    if (cursorGlow) cursorGlow.style.display = 'none';
   }
-  renderCursorGlow();
 
   // ==========================================
   // CLIENT-SIDE IMAGE COMPRESSION UTILITY (OPTIMIZED FOR MOBILE PHONES & HIGH-RES CAMERAS)
-  // Reduces 5MB-15MB camera photos (HEIC/JPEG/PNG) down to ~150KB (1200px max)
+  // Reduces 5MB-15MB camera photos (HEIC/JPEG/PNG) down to ~70-150KB WebP/JPEG (1080px max)
   // ==========================================
-  function compressImageFile(file, maxDimension = 1200, quality = 0.82) {
+  function compressImageFile(file, maxDimension = 1080, quality = 0.78) {
     return new Promise((resolve, reject) => {
       if (!file) {
         return reject(new Error('Không có tệp ảnh nào được chọn.'));
@@ -1764,8 +1809,11 @@ Với anh, anh muốn đi tiếp cùng với em.`;
           // Vẽ ảnh đã rescale
           ctx.drawImage(img, 0, 0, width, height);
 
-          // Chuyển sang DataURL định dạng image/jpeg
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+          // Ưu tiên WebP siêu nhẹ (nhỏ hơn JPEG ~40-60%), tự động fallback JPEG nếu trình duyệt cũ
+          let compressedDataUrl = canvas.toDataURL('image/webp', quality);
+          if (!compressedDataUrl || !compressedDataUrl.startsWith('data:image/webp')) {
+            compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+          }
           URL.revokeObjectURL(objectUrl);
           resolve(compressedDataUrl);
         } catch (err) {
@@ -2292,14 +2340,31 @@ Với anh, anh muốn đi tiếp cùng với em.`;
     const lightboxCaption = document.getElementById('lightboxCaption');
     const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
 
+    let _lastMemoriesSig = '';
+    function getMemoriesSig(list) {
+      return (list || []).map(m => `${m.id}|${m.caption}|${m.date}|${(m.image_url || '').length}`).join(';');
+    }
+
     async function fetchMemories() {
       if (!polaroidGrid) return;
 
+      // Stale-while-revalidate: hiển thị tức thì từ localStorage (0ms), không chờ mạng
+      if (currentMemories.length === 0) {
+        const cached = loadLocalMemories();
+        if (cached && cached.length > 0) {
+          currentMemories = cached;
+          _lastMemoriesSig = getMemoriesSig(currentMemories);
+          renderMemories(currentMemories);
+        }
+      }
+
       if (!supabaseClient) {
         console.warn('Supabase client chưa khởi tạo, hiển thị dữ liệu từ local storage.');
-        currentMemories = loadLocalMemories();
-        renderMemories(currentMemories);
-        renderAllMemoriesModal();
+        if (currentMemories.length === 0) {
+          currentMemories = loadLocalMemories();
+          renderMemories(currentMemories);
+        }
+        if (allMemoriesModal && allMemoriesModal.classList.contains('open')) renderAllMemoriesModal();
         return;
       }
 
@@ -2311,7 +2376,7 @@ Với anh, anh muốn đi tiếp cùng với em.`;
 
         if (error) {
           console.error('Lỗi khi truy vấn memories từ Supabase:', error);
-          currentMemories = loadLocalMemories();
+          if (currentMemories.length === 0) currentMemories = loadLocalMemories();
         } else if (data && data.length > 0) {
           currentMemories = data;
           saveLocalMemories(currentMemories);
@@ -2321,11 +2386,18 @@ Với anh, anh muốn đi tiếp cùng với em.`;
         }
       } catch (err) {
         console.error('Lỗi kết nối Supabase:', err);
-        currentMemories = loadLocalMemories();
+        if (currentMemories.length === 0) currentMemories = loadLocalMemories();
       }
 
-      renderMemories(currentMemories);
-      renderAllMemoriesModal();
+      const nextSig = getMemoriesSig(currentMemories);
+      if (nextSig !== _lastMemoriesSig) {
+        _lastMemoriesSig = nextSig;
+        renderMemories(currentMemories);
+      }
+      // Chỉ render DOM của modal "Xem tất cả" khi modal đang mở (tránh decode trùng 12 ảnh base64 khi mới tải trang)
+      if (allMemoriesModal && allMemoriesModal.classList.contains('open')) {
+        renderAllMemoriesModal();
+      }
     }
 
     function createPolaroidCardElement(mem, index) {
@@ -2350,7 +2422,7 @@ Với anh, anh muốn đi tiếp cùng với em.`;
         </div>
 
         <div class="polaroid-img-wrap" title="Nhấp để phóng to ảnh">
-          <img src="${escapeHTML(mem.image_url)}" alt="${escapeHTML(mem.caption)}" class="polaroid-img" loading="lazy">
+          <img src="${escapeHTML(mem.image_url)}" alt="${escapeHTML(mem.caption)}" class="polaroid-img" loading="lazy" decoding="async">
         </div>
 
         <div class="polaroid-caption">
@@ -2408,9 +2480,11 @@ Với anh, anh muốn đi tiếp cùng với em.`;
 
       // Main page strictly displays at most 6 latest memories
       const displayMems = memories.slice(0, 6);
+      const frag = document.createDocumentFragment();
       displayMems.forEach((mem, index) => {
-        polaroidGrid.appendChild(createPolaroidCardElement(mem, index));
+        frag.appendChild(createPolaroidCardElement(mem, index));
       });
+      polaroidGrid.appendChild(frag);
 
       initPolaroidTilt(polaroidGrid);
     }
@@ -2432,9 +2506,11 @@ Với anh, anh muốn đi tiếp cùng với em.`;
         return;
       }
 
+      const frag = document.createDocumentFragment();
       currentMemories.forEach((mem, index) => {
-        allMemoriesGrid.appendChild(createPolaroidCardElement(mem, index));
+        frag.appendChild(createPolaroidCardElement(mem, index));
       });
+      allMemoriesGrid.appendChild(frag);
 
       initPolaroidTilt(allMemoriesGrid);
     }
@@ -2455,26 +2531,44 @@ Với anh, anh muốn đi tiếp cùng với em.`;
     }
 
     function initPolaroidTilt(container = document) {
+      if (isTouchDevice || prefersReducedMotion) return;
       const cards = container.querySelectorAll('.polaroid-card');
       cards.forEach(card => {
         const actionBar = card.querySelector('.polaroid-action-bar');
+        let cachedRect = null;
+        let tiltRaf = null;
+        let lastEvent = null;
+
         if (actionBar) {
-          actionBar.addEventListener('mousemove', (e) => e.stopPropagation());
+          actionBar.addEventListener('mousemove', (e) => e.stopPropagation(), { passive: true });
           actionBar.addEventListener('mouseenter', () => {
-            card.style.transform = 'translateY(-8px) scale(1.04) rotate(0deg)';
+            card.style.transform = 'translate3d(0, -8px, 0) scale(1.04) rotate(0deg)';
           });
         }
 
+        card.addEventListener('mouseenter', () => {
+          cachedRect = card.getBoundingClientRect();
+        }, { passive: true });
+
         card.addEventListener('mousemove', (e) => {
-          const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left - rect.width / 2;
-          const y = e.clientY - rect.top - rect.height / 2;
-          const rotateX = -(y / rect.height) * 12;
-          const rotateY = (x / rect.width) * 12;
-          card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px) scale(1.03)`;
-        });
+          lastEvent = e;
+          if (tiltRaf) return;
+          tiltRaf = requestAnimationFrame(() => {
+            tiltRaf = null;
+            if (!lastEvent) return;
+            const rect = cachedRect || card.getBoundingClientRect();
+            const x = lastEvent.clientX - rect.left - rect.width / 2;
+            const y = lastEvent.clientY - rect.top - rect.height / 2;
+            const rotateX = -(y / rect.height) * 12;
+            const rotateY = (x / rect.width) * 12;
+            card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translate3d(0, -8px, 0) scale(1.03)`;
+          });
+        }, { passive: true });
 
         card.addEventListener('mouseleave', () => {
+          cachedRect = null;
+          lastEvent = null;
+          if (tiltRaf) { cancelAnimationFrame(tiltRaf); tiltRaf = null; }
           card.style.transform = '';
         });
       });
@@ -2910,14 +3004,33 @@ Với anh, anh muốn đi tiếp cùng với em.`;
       return 'bubble-default';
     }
 
+    let _lastNotesSig = '';
+    function getNotesSig(notesArr, commentsArr) {
+      return `${(notesArr || []).map(n => `${n.id}|${n.text}`).join(';')}$$${(commentsArr || []).map(c => `${c.id}|${c.text}`).join(';')}`;
+    }
+
     async function fetchLoveNotes() {
       if (!notesWall) return;
 
+      // Stale-while-revalidate: hiển thị tức thì từ localStorage (0ms)
+      if (appNotes.length === 0) {
+        const cachedN = loadLocalNotes();
+        const cachedC = loadLocalComments();
+        if (cachedN && cachedN.length > 0) {
+          appNotes = cachedN;
+          appComments = cachedC;
+          _lastNotesSig = getNotesSig(appNotes, appComments);
+          renderNotes();
+        }
+      }
+
       if (!supabaseClient) {
         console.warn('Supabase client chưa khởi tạo, hiển thị lời nhắn từ local storage.');
-        appNotes = loadLocalNotes();
-        appComments = loadLocalComments();
-        renderNotes();
+        if (appNotes.length === 0) {
+          appNotes = loadLocalNotes();
+          appComments = loadLocalComments();
+          renderNotes();
+        }
         renderAllNotesModal();
         if (activeNoteDetailId) renderNoteDetailComments(activeNoteDetailId);
         return;
@@ -2988,8 +3101,12 @@ Với anh, anh muốn đi tiếp cùng với em.`;
         appComments = loadLocalComments();
       }
 
-      renderNotes();
-      renderAllNotesModal();
+      const nextSig = getNotesSig(appNotes, appComments);
+      if (nextSig !== _lastNotesSig) {
+        _lastNotesSig = nextSig;
+        renderNotes();
+        renderAllNotesModal();
+      }
       if (activeNoteDetailId) {
         renderNoteDetailComments(activeNoteDetailId);
       }

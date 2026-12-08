@@ -205,7 +205,7 @@
           <!-- EMBEDDED HERO PHOTO FRAME -->
           <div class="hero-photo-frame">
             <div class="hero-img-wrap">
-              <img id="heroImage" src="assets/images/IMG_1373.JPG" alt="Khoảnh khắc hạnh phúc của Hiếu và Linh" class="hero-img">
+              <img id="heroImage" src="assets/images/IMG_1373.JPG" alt="Khoảnh khắc hạnh phúc của Hiếu và Linh" class="hero-img" fetchpriority="high" decoding="async">
             </div>
             <div class="hero-photo-overlay"></div>
             <div class="hero-photo-badge">
@@ -840,19 +840,19 @@
     <div id="ytAudioPlayer"></div>
   </div>
 
-  <!-- YOUTUBE IFRAME API (Plays Hayd - Head In The Clouds) -->
-  <script src="https://www.youtube.com/iframe_api"></script>
+  <!-- YOUTUBE IFRAME API (async so it never blocks page boot) -->
+  <script src="https://www.youtube.com/iframe_api" async></script>
 
-  <!-- CONFETTI SCRIPT (Self-contained Canvas Confetti for magical moments) -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- CONFETTI SCRIPT (async non-blocking) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" async></script>
   
   <!-- SUPABASE JS CLIENT -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 
   <!-- SUPABASE CONFIG -->
-  <script src="supabase-config.js"></script>
+  <script src="supabase-config.js" defer></script>
 
   <!-- MAIN SCRIPT -->
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
